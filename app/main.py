@@ -14,7 +14,7 @@ from .routes import router
 from .security import hash_password
 from .web import BASE_DIR, Redirect, render
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 log = logging.getLogger("musterdepot")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")

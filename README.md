@@ -82,6 +82,7 @@ journalctl -u musterdepot -f      # Protokoll live ansehen
 | `MUSTERDEPOT_SITE_NAME` | `Musterdepot` | Name der Seite |
 | `MUSTERDEPOT_ADMIN_USER` / `MUSTERDEPOT_ADMIN_PASSWORD` | `admin` / *(zufällig)* | Erstes Admin-Konto |
 | `MUSTERDEPOT_COOKIE_SECURE` | `0` | `1`, wenn die Seite nur über HTTPS läuft |
+| `MUSTERDEPOT_FORWARDED_IPS` | der eigene Rechner | Adressen der vorgeschalteten Server (Reverse Proxy, Tunnel), mit Komma getrennt. Nur ihnen wird geglaubt, wer anfragt. Nie `*` |
 | `MUSTERDEPOT_REFRESH_SECONDS` | `300` | Abstand der automatischen Kursabfragen |
 | `MUSTERDEPOT_COINGECKO_KEY` | *(leer)* | Optionaler kostenloser Demo-Schlüssel von CoinGecko |
 | `MUSTERDEPOT_OFFLINE` | `0` | `1` = keine Internet-Kurse, nur manuelle Titel |
@@ -97,6 +98,13 @@ depot.example.ch {
 ```
 
 Dann in `/etc/musterdepot.env` `MUSTERDEPOT_COOKIE_SECURE=1` setzen und den Dienst neu starten.
+
+**Wer anfragt, sagt der Proxy** (`X-Forwarded-For`). Musterdepot glaubt das ab 0.1.1 nur noch dem eigenen Rechner.
+Läuft der Proxy oder Tunnel dort als gewöhnlicher Dienst, passt das. Steht er auf einem anderen Rechner oder in
+Docker, gehört seine Adresse in `/etc/musterdepot.env`: `MUSTERDEPOT_FORWARDED_IPS=<Adresse>`, dann `systemctl
+restart musterdepot`. Fehlt sie, zählt jede Anfrage als vom Proxy: Einige Anmeldungen von irgendwem, auch richtige,
+sperren die Anmeldung für alle. **Prüfen:** Eine Seite von aussen aufrufen; `journalctl -u musterdepot` muss die
+Adresse von aussen zeigen, nicht die des Proxys.
 
 ### Sicherung
 

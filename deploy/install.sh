@@ -35,6 +35,8 @@ if [[ ! -f "$ENV_FILE" ]]; then
   chgrp musterdepot "$ENV_FILE"
   echo "    $ENV_FILE angelegt"
 fi
+FORWARDED_NEU=""      # 1: Bisher glaubte der Dienst jedem, wer anfragt (bis 0.1.0) – ab jetzt nicht mehr
+if grep -q -- '--forwarded-allow-ips \*' /etc/systemd/system/musterdepot.service 2>/dev/null; then FORWARDED_NEU=1; fi
 cp "$SRC_DIR/deploy/musterdepot.service" /etc/systemd/system/musterdepot.service
 
 echo "==> Dienst starten"
@@ -62,3 +64,11 @@ fi
 IP=$(hostname -I 2>/dev/null | awk '{print $1}')
 echo
 echo "Fertig: http://${IP:-localhost}:$PORT"
+FORWARDED=$(grep -E '^MUSTERDEPOT_FORWARDED_IPS=' "$ENV_FILE" | tail -n 1 | cut -d= -f2- | tr -d "\"' " || true)
+if [[ "$FORWARDED" == *"*"* ]]; then
+  echo "ACHTUNG: In MUSTERDEPOT_FORWARDED_IPS steht «*» – damit lässt sich die Bremse der Anmeldung umgehen. Nur die Adresse des vorgeschalteten Servers eintragen."
+elif [[ -z "$FORWARDED" ]]; then
+  if [[ -n "$FORWARDED_NEU" ]]; then echo "ACHTUNG, geändert mit dieser Fassung: Musterdepot glaubt nicht mehr jedem, wer anfragt, sondern nur noch diesem Rechner selbst."; fi
+  echo "Steht ein vorgeschalteter Server (Reverse Proxy, Tunnel) auf einem ANDEREN Rechner oder in Docker, gehört seine Adresse in /etc/musterdepot.env: MUSTERDEPOT_FORWARDED_IPS=<Adresse>, dann systemctl restart musterdepot."
+  echo "Sonst zählt jede Anfrage als von ihm: Einige Anmeldungen von irgendwem, auch richtige, sperren dann die Anmeldung für alle. Prüfen: «journalctl -u musterdepot» zeigt bei einer Anfrage von aussen deren Adresse."
+fi

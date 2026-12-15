@@ -9,7 +9,12 @@ User=musterdepot
 Group=musterdepot
 WorkingDirectory=/opt/musterdepot
 EnvironmentFile=/etc/musterdepot.env
-ExecStart=/opt/musterdepot/venv/bin/uvicorn app.main:app --host ${MUSTERDEPOT_HOST} --port ${MUSTERDEPOT_PORT} --proxy-headers --forwarded-allow-ips *
+# --proxy-headers: Steht ein Server davor (Reverse Proxy, Tunnel; TLS endet dort), sagt er, wer anfragt.
+# Geglaubt wird das nur Absendern aus der Liste --forwarded-allow-ips. Sonst gäbe sich jeder, der den Port erreicht, als
+# beliebige Adresse aus, und die Bremse der Anmeldung griffe nie. Vorgabe: dieser Rechner selbst, mit den Adressen, die er
+# beim Start hat. Steht der vorgeschaltete Server anderswo, gehört dessen Adresse in MUSTERDEPOT_FORWARDED_IPS (/etc/musterdepot.env).
+# Die Dollarzeichen sind für systemd verdoppelt; es wertet die Shell sie aus.
+ExecStart=/bin/sh -c 'exec /opt/musterdepot/venv/bin/uvicorn app.main:app --host "$${MUSTERDEPOT_HOST}" --port "$${MUSTERDEPOT_PORT}" --proxy-headers --forwarded-allow-ips "$${MUSTERDEPOT_FORWARDED_IPS:-127.0.0.1,::1,$$(hostname -I | tr " " ,)}"'
 Restart=on-failure
 RestartSec=3
 
