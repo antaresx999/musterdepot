@@ -17,6 +17,10 @@ echo "==> Pakete installieren"
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3 python3-venv rsync curl >/dev/null
 
+if [[ $(python3 -c 'import sys; print(int(sys.version_info >= (3, 11)))') != 1 ]]; then
+  echo "Musterdepot braucht Python 3.11 oder neuer (gefunden: $(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')). Debian 12 und Ubuntu 24.04 bringen es mit." >&2; exit 1
+fi
+
 echo "==> Systembenutzer 'musterdepot'"
 id musterdepot &>/dev/null || useradd --system --home "$APP_DIR" --shell /usr/sbin/nologin musterdepot
 

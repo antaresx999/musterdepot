@@ -36,7 +36,7 @@ Tageswert jedes Depots.
 ## Installation auf einem Linux-Server (Debian/Ubuntu)
 
 Funktioniert auf einem normalen Server, einer VM oder in einem LXC-Container (z. B. Proxmox).
-Benötigt wird nur Python 3.9 oder neuer – das Skript installiert alles Nötige.
+Benötigt wird nur Python 3.11 oder neuer (Debian 12, Ubuntu 24.04 und neuer) – das Skript installiert alles Nötige.
 
 ```bash
 apt install -y git
@@ -65,6 +65,7 @@ sudo ./deploy/install.sh
 ```
 
 Daten (`/var/lib/musterdepot`) und Einstellungen (`/etc/musterdepot.env`) bleiben dabei erhalten.
+Ab 0.1.2 braucht Musterdepot Python 3.11 oder neuer; `install.sh` prüft das, bevor es das Programm austauscht.
 
 ### Dienst bedienen
 
@@ -118,10 +119,15 @@ sqlite3 /var/lib/musterdepot/musterdepot.db ".backup '/root/musterdepot-$(date +
 
 ```bash
 python3 -m venv venv
-venv/bin/pip install -r requirements.txt pytest httpx
+venv/bin/pip install -r requirements.txt -r requirements-dev.txt
 MUSTERDEPOT_DATA=./data MUSTERDEPOT_ADMIN_PASSWORD=testadmin123 venv/bin/uvicorn app.main:app --reload --port 8081
 venv/bin/python -m pytest -q
+tests/audit.sh
 ```
+
+Braucht Python 3.11 oder neuer (macOS bringt nur 3.9 mit – dann z. B. das Paket von python.org nehmen). Alle Bibliotheken
+sind in `requirements.txt` festgeschrieben, auch die mitgezogenen. `tests/audit.sh` gleicht sie mit der Datenbank bekannter
+Sicherheitslücken ab (braucht Netz) – vor jeder neuen Fassung laufen lassen.
 
 Aufbau: Python/FastAPI, Jinja-Vorlagen, SQLite, kein JavaScript-Framework (Grafiken als eigenes SVG).
 

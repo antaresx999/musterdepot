@@ -1,5 +1,26 @@
-fastapi==0.115.12
-uvicorn[standard]==0.34.2
-jinja2==3.1.6
-python-multipart==0.0.20
+# Laufzeit-Bibliotheken, vollständig festgeschrieben (auch die mitgezogenen), damit Test und Server dieselben
+# Fassungen verwenden und tests/audit.sh genau das prüft, was läuft. Erzeugt mit «pip freeze» in einer Umgebung,
+# die nur diese Pakete enthält:
+#   fastapi uvicorn uvloop httptools jinja2 python-multipart itsdangerous
+# Anheben: neue Umgebung anlegen, obige Liste ohne Fassungen installieren, alle Tests und tests/audit.sh laufen
+# lassen, dann diese Datei mit «pip freeze» neu schreiben. Verlangt Python 3.11 oder neuer.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+fastapi==0.165.0
+h11==0.16.0
+httptools==0.9.0
+idna==3.20
 itsdangerous==2.2.0
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+opentelemetry-api==1.45.2
+pydantic==2.14.4
+pydantic_core==2.50.5
+python-multipart==0.0.34
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uvicorn==0.54.0
+uvloop==0.23.0
